@@ -1,15 +1,28 @@
-(function($) {
-	'use strict';
+(() => {
+  "use strict";
 
-	$('body').imagesLoaded(function() {
-    
-			if ($(window).width() >= 1024 && background.indexOf('url') === 0) {
-				container.css('background-position-y', ($(window).scrollTop() - offset) * speed);
+  function setupParallax() {
+    const preference = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const headers = Array.from(document.querySelectorAll('[data-component="parallax"]'))
+      .filter((header) => getComputedStyle(header).backgroundImage !== "none");
 
-				$(window).on('scroll', function() {
-					container.css('background-position-y', ($(window).scrollTop() - offset) * speed);
-				});
-			}
-		});
-	});
-})(jQuery);
+    if (headers.length === 0) return;
+
+    function update() {
+      for (const header of headers) {
+        const offset = header.getBoundingClientRect().top;
+        header.style.backgroundPositionY = preference.matches ? `${-offset * 0.35}px` : "";
+      }
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    preference.addEventListener("change", update);
+    update();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupParallax, { once: true });
+  } else {
+    setupParallax();
+  }
+})();
